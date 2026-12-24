@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden}svg{display:block;font-family:Poppins,'Noto Color Emoji',sans-serif;font-weight:800}</style>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const O='#2b1b3f', SK='#f6cfa0', HAIR='#f4bc2a';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>{x=clamp(x);return x*x*(3-2*x)}, pop=x=>{x=clamp(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+const G=(x,y,s,r,body)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
+const rect=(x,y,w,h,f,r=0,sw=7,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${O}" stroke-width="${sw}" ${extra}/>`;
+const circ=(x,y,r,f,sw=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${O}" stroke-width="${sw}"/>`;
+const path=(d,f,sw=7,st=O)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const text=(x,y,t,size,fill='#fff',sw=14,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" stroke="${O}" stroke-width="${sw}" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+
+// head centred on (0,0), 240 wide
+function head(m,o={}){const timur=o.timur;
+ let s=circ(-128,10,30,SK,7)+circ(128,10,30,SK,7)+rect(-122,-120,244,250,SK,62);
+ if(timur) s+=path('M-128 -40 Q-150 -165 -40 -160 Q10 -200 60 -158 Q150 -160 128 -40 Q90 -95 40 -88 Q-40 -80 -128 -40Z','#2a1c18');
+ else s+=path('M-132 -30 Q-150 -150 -60 -158 Q40 -205 110 -150 Q150 -120 130 -40 Q100 -90 60 -96 Q0 -60 -70 -80 Q-110 -75 -132 -30Z',HAIR);
+ const eye=(x)=>{if(m==='shut'||m==='tired')return path(`M${x-26} 0 Q${x} ${m==='tired'?-14:18} ${x+26} 0`,'none',10);
+  if(m==='happy')return path(`M${x-26} 8 Q${x} -22 ${x+26} 8`,'none',10);
+  return circ(x,0,30,'#fff',6)+circ(x+(o.look||0),3,15,O)+circ(x+5+(o.look||0),-3,5,'#fff')};
+ s+=eye(-52)+eye(52);
+ const br={angry:[-22,22],sad:[20,-20],tired:[16,-16],worry:[18,-18],shut:[-16,16]}[m]||[0,0];
+ s+=`<g transform="rotate(${br[0]} -52 -50)">${rect(-82,-58,60,14,'#a8641c',7,0)}</g><g transform="rotate(${br[1]} 52 -50)">${rect(22,-58,60,14,'#a8641c',7,0)}</g>`;
+ s+=circ(-84,48,20,'#f59a9a')+circ(84,48,20,'#f59a9a');
+ const talk=o.talk||0;
+ if(m==='happy') s+=path('M-55 52 Q0 135 55 52Z','#7a1f33')+path('M-40 60 L40 60','none',14,'#fff');
+ else if(m==='tired'||talk>.5) s+=`<ellipse cx="0" cy="78" rx="30" ry="${m==='tired'?30:20+talk*10}" fill="#7a1f33" stroke="${O}" stroke-width="6"/>`;
+ else if(m==='sad'||m==='worry') s+=path('M-36 88 Q0 62 36 88','none',10);
+ else if(m==='shut') s+=rect(-42,62,84,34,'#fff',10,6)+path('M-42 79 L42 79','none',4);
+ else s+=path('M-44 66 Q0 104 44 66','none',10);
+ if(o.sweat) s+=[[-150,-60],[150,-30],[165,60]].map(([x,y],i)=>{const d=(o.sweat*140+i*33)%70;return path(`M${x} ${y+d} q-18 30 0 40 q18 -10 0 -40Z`,'#6ec6ff',5)}).join('');
+ return s}
+// standing figure, feet at (0,0)
+function person(m,o={}){const timur=o.timur, shirt=timur?'#1fa79a':'#ff9d1e';
+ const aL=o.aL??12, aR=o.aR??-12;
+ const arm=(x,a)=>`<g transform="translate(${x} -500) rotate(${a})">${rect(-34,-10,68,130,shirt,30)}${rect(-26,100,52,115,SK,24)}${circ(0,225,34,SK,7)}</g>`;
+ return `<ellipse cx="0" cy="8" rx="190" ry="28" fill="#000" opacity=".18"/>`+rect(-105,-240,88,215,'#26357a',20)+rect(17,-240,88,215,'#26357a',20)+rect(-125,-48,115,52,'#fff',24)+rect(10,-48,115,52,'#fff',24)
+  +arm(-135,aL)+arm(135,aR)+rect(-130,-525,260,300,shirt,48)+(timur?path('M-40 -525 L0 -470 L40 -525','#fff'):text(0,-340,'T',90,'#fff',0))
+  +G(0,-660,1,o.tilt||0,head(m,o))}
+// lying / sit-up, side view. hip at (0,0); up 0..1
+function situp(up,m,o={}){const a=up*68;
+ let s=`<ellipse cx="-20" cy="55" rx="470" ry="42" fill="#000" opacity=".18"/>`+rect(-480,22,900,52,'#7b4dd8',26)+path('M-440 48 L380 48','none',8,'#a986f0');
+ // bent legs
+ s+=`<g transform="rotate(-38)">${rect(0,-42,230,84,'#26357a',34)}</g><g transform="translate(180 -142) rotate(52)">${rect(0,-38,220,76,'#26357a',32)}</g>`+rect(268,-10,125,55,'#fff',24);
+ // torso + head rotate about hip
+ s+=`<g transform="rotate(${a})">${rect(-285,-70,320,135,'#ff9d1e',55)}<g transform="translate(-370 -40) rotate(${-up*50}) scale(.82)">${head(m,o)}</g>${rect(-270,-55,155,52,SK,26)}${circ(-278,-32,32,SK,7)}</g>`;
+ return s}
+const sun=(c1,c2,t,cy=900)=>{let s=`<rect width="1080" height="1920" fill="${c1}"/>`;for(let i=0;i<14;i++){const a=i*Math.PI/7+t*.15,b=a+Math.PI/14;s+=`<path d="M540 ${cy}L${540+Math.cos(a)*1800} ${cy+Math.sin(a)*1800}L${540+Math.cos(b)*1800} ${cy+Math.sin(b)*1800}Z" fill="${c2}"/>`}return s};
+const room=()=>`<rect width="1080" height="1920" fill="#bfece4"/>`+[...Array(12)].map((_,i)=>`<path d="M${i*100} 0V1280M0 ${i*110}H1080" stroke="#9fd8ce" stroke-width="4"/>`).join('')+`<rect y="1280" width="1080" height="640" fill="#c98f55"/><path d="M0 1280H1080" stroke="${O}" stroke-width="8"/>`+[...Array(8)].map((_,i)=>`<path d="M${i*160+40} 1285L${i*190-130} 1920" stroke="#b47c45" stroke-width="6"/>`).join('')
+ +rect(80,600,260,200,'#8fd0ff',16)+path('M210 600V800M80 700H340','none',8)+rect(760,640,240,120,'#2b1b3f',16)+text(880,725,'UY ZALI',46,'#ffd21f',0);
+function bar(pct,shown){const w=880*shown/100;return rect(100,385,880,52,'#fff',26)+`<rect x="106" y="391" width="${Math.max(40,w-12)}" height="40" rx="20" fill="#3ddc5a"/>`+text(104,368,'TEMUR: '+Math.round(pct)+'%',40,'#ffd21f',10,'start')+text(976,368,'TIMUR: 100%',40,'#fff',10,'end')}
+function chat(t,msgs){let s=rect(250,540,580,800,'#fff',60,12)+`<path d="M256 600 a54 54 0 0 1 54-54 H770 a54 54 0 0 1 54 54 V670 H256Z" fill="#6c3fd0"/>`+G(320,610,.28,0,head('',{timur:1}))+text(380,628,'Timur',48,'#fff',0,'start');
+ msgs.forEach(([at,txt,me,y])=>{if(t<at)return;const k=pop((t-at)/.3);s+=G(me?650:430,y,k,0,rect(-170,-70,340,130,me?'#6c3fd0':'#efeaff',36,0)+text(0,14,txt,44,me?'#fff':O,0))});return s}
+const card=(x,n,ic,lbl,c,s)=>G(x,900,s,0,rect(-210,-250,420,500,c,44,10,'')+text(0,-110,n,130,'#fff',10)+text(0,50,ic,140,'#fff',0)+text(0,185,lbl,52,'#fff',10));
+
+const W=window.W={};
+window.render=(t,words)=>{
+ let bg='',fg='',title=['',''],pct=36,shown=36,barOn=true,flash=0;
+ const said=(a,b)=>words.some(w=>t>=w[1]&&t<w[2]);
+ const talk=Math.abs(Math.sin(t*14));
+ const at=(a,b)=>t>=a&&t<b;
+ if(t<1.9){bg=sun('#4a2a92','#563599',t);title=['SIZ «PRESS»','DEDINGIZ!'];
+  const k=ease(t/1.1);[['👟 KROSSOVKA',.12,'#1e88e5',560],['💪 PRESS',.92,'#e0336e',740]].forEach(([l,v,c,y])=>{fg+=rect(150,y,780,140,'#fff',30)+`<rect x="180" y="${y+92}" width="${720*v*k}" height="30" rx="15" fill="${c}"/>`+text(180,y+68,l,52,c,0,'start')});
+  fg+=G(540,1500,.72,0,person(t>.8?'happy':'',{aL:t>.8?140:12,aR:t>.8?-140:-12}))}
+ else if(t<5.6){bg=room();title=['BUGUN','100 TA PRESS! 💪'];const k=ease((t-1.9)/.9);
+  if(t<3.45){fg=G(540,1350,.9,0,person('happy',{}));fg+=rect(230,1340,620,44,'#7b4dd8',22)}
+  else fg=G(590,1230,1,0,situp(0,'',{talk}))}
+ else if(t<8.75){bg=room();const beats=[5.87,6.76,7.84];const n=beats.filter(b=>t>=b).length;const u=n?t-beats[n-1]:0;
+  const up=n?Math.sin(Math.PI*clamp(u/.8))*(1-.13*(n-1)):0;title=['SANAYMIZ...',''];
+  fg=G(590,1230,1,0,situp(up,n>1?'shut':'angry',{sweat:n>1?t:0}));if(n)fg+=G(540,760,pop(u/.25),0,text(0,0,n,270,'#fff',26))}
+ else if(t<11.35){bg=room();title=['VOY,','QORNIM! 😵'];fg=G(590,1230,1,0,situp(0,'tired',{sweat:t,talk}));
+  fg+=[0,1,2].map(i=>text(230+Math.cos(t*5+i*2.1)*90,1010+Math.sin(t*5+i*2.1)*40,'💫',70,'#fff',0)).join('');flash=.5*(1-clamp((t-8.75)/.2))}
+ else if(t<14.05){bg=sun('#4a2a92','#563599',t);title=['TIMURDAN','XABAR! 📱'];fg=chat(t,[[12,'Salom Temur!',0,780],[13.07,"Nechta bo'ldi?",0,940]])}
+ else if(t<15.9){bg=sun('#4a2a92','#563599',t);title=t>15?['ELLIKTA?!','🤥']:['TEMUR','YOZYAPTI...'];
+  fg=chat(t,[[0,'Salom Temur!',0,780],[0,"Nechta bo'ldi?",0,940],[14.5,'ELLIKTA! 😎',1,1130]]);fg+=G(160,1230,.85,-8,head('worry',{sweat:t,look:12}))}
+ else if(t<18.7){bg=`<rect width="1080" height="1920" fill="#1b1230"/>`;title=['VIDEO','QO\'NG\'IROQ! 📹'];const k=pop((t-15.9)/.35);
+  fg=G(540,960,k,0,rect(-400,-440,800,900,'#9fe0d8',60,14)+`<g transform="translate(0 520)">${person(t>17.4?'angry':'',{timur:1,aR:t>17.4?-95:-12,talk:t>17.4?talk:0})}</g>`.replace('translate(0 520)','translate(0 640) scale(1.05)')+circ(-300,-370,20,'#ff2d55')+text(-260,-355,'LIVE',40,'#fff',8,'start'));
+  fg+=rect(0,1412,1080,508,'#1b1230',0,0)+G(850,1290,.55,6,rect(-190,-210,380,400,'#bfece4',40,12)+head('worry',{sweat:t,look:-12}))}
+ else if(t<22.2){bg=room();const d=t>20.45;title=d?['QAYTADAN!','🔥']:['UYALIB','KETDI... 😳'];
+  fg=G(540,1350,d?.95:.9,0,person(d?'angry':'sad',{aL:d?55:6,aR:d?-55:-6,tilt:d?0:8,sweat:d?0:t}))}
+ else if(t<25.2){bg=sun('#ff9d2e','#ffb347',t,1100);title=['MANA BU','BOSHQA GAP! 💪'];const beats=[[22.29,4],[22.96,5],[23.76,10],[24.4,20]];
+  const c=beats.filter(b=>t>=b[0]).pop();const u=c?t-c[0]:0;fg=G(590,1260,1,0,situp(c?Math.sin(Math.PI*clamp(u/.65)):0,'angry',{sweat:t}));
+  if(c)fg+=G(540,780,pop(u/.25),0,text(0,0,c[1],290,'#fff',28));flash=c?.25*(1-clamp(u/.15)):0}
+ else if(t<27.75){bg=sun('#ffb02e','#ffd45c',t);const k=ease((t-26.3)/1.1);pct=36+4*k;shown=pct;title=['20 TA PRESS!','36% → 40%'];
+  fg=G(540,1350,.85,0,person('happy',{aL:150,aR:-150}))+G(540,660,pop((t-25.3)/.4),0,text(0,0,'+4%',190,'#3ddc5a',26));
+  for(let i=0;i<70;i++){const x=(i*157)%1080,y=((i*211)+(t-25.2)*700)%1500;fg+=`<rect x="${x}" y="${y}" width="18" height="30" transform="rotate(${i*40+t*200} ${x} ${y})" fill="${['#e0336e','#1e88e5','#3ddc5a','#fff'][i%4]}"/>`}
+  flash=1-clamp((t-25.2)/.3)}
+ else {bg=sun('#4a2a92','#563599',t);pct=shown=40;title=['KEYINGISI','NIMA?'];
+  const a=t>28.88&&t<30.36,b=t>=30.36&&t<31.8;
+  fg=card(300,'1','👟','KROSSOVKA','#1e88e5',pop((t-27.8)/.4)*(a?1.08:1))+card(780,'2','🥗',"TO'G'RI OVQAT",'#e0336e',pop((t-28.0)/.4)*(b?1.08:1));
+  if(t>31.6)fg+=G(540,1250,pop((t-31.6)/.3)*(1+Math.sin(t*9)*.03),0,rect(-330,-55,660,110,'#ffd21f',55)+text(0,20,'IZOHGA 1 YOKI 2 👇',50,O,0))}
+ // captions: current phrase, spoken word highlighted
+ let cap='';const P=window.PHRASES;let p=P.filter(p=>t>=p[0]-.05).pop();
+ if(p){const lines=p[1];lines.forEach((ln,i)=>{cap+=`<text x="540" y="${1500+i*78}" font-size="58" text-anchor="middle" fill="#fff" stroke="${O}" stroke-width="16" paint-order="stroke" stroke-linejoin="round">`+ln.map(w=>`<tspan fill="${t>=w[1]-.02&&t<w[2]+.1?'#ffd21f':'#fff'}">${w[0]}</tspan>`).join(' ')+'</text>'})}
+ document.getElementById('s').innerHTML=bg+fg+text(540,210,title[0],82)+text(540,305,title[1],82,'#ffd21f')+(barOn?bar(pct,shown):'')+cap+`<rect width="1080" height="1920" fill="#fff" opacity="${flash}"/>`;
+};
+</script>
