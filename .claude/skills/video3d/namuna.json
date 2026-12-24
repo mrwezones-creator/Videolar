@@ -1,0 +1,14 @@
+{"width":720,"height":1280,"fps":30,"env":"wasteland",
+"characters":{
+ "qahramon":{"shirt":"#1f8a7a","pants":"#262a36","hair":"#1a1210","eyes":"#2f8cff"},
+ "dushman":{"shirt":"#17131c","pants":"#0e0c12","hair":"#d8d4e0","skin":"#d9b8a8","eyes":"#ff2a2a","evil":true,"coat":true,"spiky":true,"shoes":"#141216"}},
+"shots":[
+ {"dur":2.5,"env":"city","sub":"Bu shaharda har kimning siri bor.","camera":{"shot":"top"},"actors":[{"id":"qahramon","pos":[0,0,1],"to":[0,0,-1],"pose":"walk","rot":180}],"fx":[{"type":"shadow","at":[0,0,1.6]}]},
+ {"dur":2.5,"env":"gate","sub":"Zulmatdan kimdir chiqib keldi.","camera":{"shot":"wide","look":[0,3,-4]},"actors":[{"id":"dushman","pos":[0,0,-6],"to":[0,0,-2],"pose":"walk"}],"fx":[{"type":"eyes","at":[0,6,-7],"color":"#ff1a10"}]},
+ {"dur":2,"sub":"Men qochmadim.","camera":{"shot":"close"},"actors":[{"id":"qahramon","face":"angry"}]},
+ {"dur":2.5,"sub":"Ichimdagi kuch uyg'ondi!","flash":true,"camera":{"shot":"medium","shake":0.3},"actors":[{"id":"qahramon","pose":"power","face":"angry"}],"fx":[{"type":"aura","color":"#2a72ff"}]},
+ {"dur":2,"sub":"U esa kulib turardi.","camera":{"shot":"medium"},"actors":[{"id":"dushman","face":"smile","pose":"power"}],"fx":[{"type":"rings","color":"#ff1a20","at":[1.2,2,0.4]}]},
+ {"dur":2,"sub":"Zarba!","flash":true,"camera":{"shot":"wide","shake":1},"actors":[{"id":"qahramon","pos":[-3,0,0],"to":[-0.9,0,0],"rot":90,"pose":"punch","face":"angry"},{"id":"dushman","pos":[0.9,0,0],"to":[2,0,0],"rot":-90,"pose":"guard","face":"angry"}],"fx":[{"type":"debris","delay":0.4},{"type":"rings","at":[0.1,2.3,0],"color":"#66aaff","delay":0.4}]},
+ {"dur":2.5,"sub":"Lekin bosim meni yerga urdi.","camera":{"shot":"top"},"actors":[{"id":"qahramon","pose":"lie","face":"closed"}],"fx":[{"type":"debris"}]},
+ {"dur":3,"title":"DAVOMI\nBORMI?","sub":"Qaysi biri yoqdi? Izohga yozing!","env":"night","camera":{"shot":"orbit"},"actors":[{"id":"qahramon","pose":"point","face":"smile"}],"fx":[{"type":"portal","at":[0,2.4,-3],"color":"#7a3cff"}]}
+]}
