@@ -1,4 +1,4 @@
-import asyncio,subprocess,sys,functools,threading,http.server,base64
+import asyncio,subprocess,sys,os,functools,threading,http.server,base64
 from playwright.async_api import async_playwright
 H=functools.partial(type('Q',(http.server.SimpleHTTPRequestHandler,),{'log_message':lambda *a:None}),directory='.')
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await b.new_page(viewport={'width':1080,'height':1920})
         pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:m.type=='error' and print(m.text))
-        await pg.goto(f'http://127.0.0.1:{srv.server_port}/scene.html');await pg.wait_for_function('window.ready',timeout=90000)
+        await pg.goto(f'http://127.0.0.1:{srv.server_port}/'+os.environ.get('SCENE','scene.html'));await pg.wait_for_function('window.ready',timeout=90000)
         if sys.argv[1]=='test':
             for t in map(float,sys.argv[2:]):
                 await pg.evaluate('t=>renderFrame(t)',t);await pg.screenshot(path=f't_{t}.jpg',quality=85,type='jpeg')
